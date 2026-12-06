@@ -811,6 +811,8 @@
 
   function bootServer() {
     if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    // 只在本地服务端场景探测 /api/state；公网静态托管没有后端，不发无谓请求
+    if (!/^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)) return;
     fetch('/api/state?_=' + Date.now(), { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('no api');
       return r.json();
@@ -829,7 +831,7 @@
       void hadLocal;
     }).catch(function () {
       SYNC.mode = 'local';
-      setSyncHint('off', '本地保存（未连服务端）');
+      setSyncHint('off', '本地保存');
     });
   }
 
