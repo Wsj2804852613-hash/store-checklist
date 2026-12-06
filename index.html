@@ -1,1 +1,1411 @@
-<!doctype html><meta charset="utf-8"><title>probe</title><h1 id="ok">PROBE-OK-2026</h1>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+<meta name="theme-color" content="#0b2a6b" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="建店物资" />
+<meta name="format-detection" content="telephone=no" />
+<title>瑞幸建店物资清单 · 订购与完成记录</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<style>
+  :root{
+    --navy:#0b2a6b;
+    --blue:#1d4ed8;
+    --blue-light:#3b82f6;
+    --blue-50:#eef4ff;
+    --ink:#0f172a;
+    --ink-2:#475569;
+    --ink-3:#8a97ab;
+    --line:#e6eaf2;
+    --bg:#f3f6fc;
+    --card:#ffffff;
+    --ok:#12a150;
+    --warn:#d97706;
+    --warn-50:#fff6ec;
+    --danger:#d92d20;
+    --r:16px;
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+    background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;padding:0}
+  input,textarea{font:inherit;color:inherit}
+  h1,h2,h3,p{margin:0}
+  .app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+
+  /* ---------- sidebar ---------- */
+  .side{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;height:100vh;height:100dvh;position:sticky;top:0}
+  .side-head{padding:22px 18px 14px;padding-top:calc(22px + env(safe-area-inset-top))}
+  .brand{display:flex;gap:11px;align-items:center;margin-bottom:16px}
+  .brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(150deg,#3b82f6,#0b2a6b);display:grid;place-items:center;flex:none;box-shadow:0 8px 16px rgba(29,78,216,.26)}
+  .brand-mark svg{width:20px;height:20px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .brand-title{font-weight:700;font-size:15px;letter-spacing:.2px}
+  .brand-sub{font-size:11.5px;color:var(--ink-3);letter-spacing:.4px;margin-top:1px}
+  .side-summary{font-size:12px;color:var(--ink-3);padding:0 20px 10px;display:flex;justify-content:space-between;gap:8px}
+  .batch-list{flex:1;overflow-y:auto;padding:0 12px 14px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+  .batch{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid transparent;transition:background .15s,border-color .15s;width:100%}
+  .batch:hover{background:#f6f8fd}
+  .batch.active{background:var(--blue-50);border-color:#cfe0ff}
+  .batch-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .batch-store{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .batch-pct{font-size:11.5px;font-weight:700;color:var(--blue);flex:none}
+  .batch.active .batch-pct{color:var(--navy)}
+  .batch-name{font-size:11.5px;color:var(--ink-3);margin:2px 0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .batch-bar{height:4px;border-radius:99px;background:#e8edf6;overflow:hidden}
+  .batch-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#60a5fa,#1d4ed8);transition:width .3s}
+  .batch.done-all .batch-bar i{background:linear-gradient(90deg,#4ade80,#12a150)}
+  .side-foot{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .side-foot .btn{flex:1;height:34px;font-size:12.5px;padding:0 8px}
+  .cloud-row{padding:10px 12px 0;border-top:1px solid var(--line)}
+  .cloud-btn{width:100%;height:38px;border-radius:10px;background:#f7f9fe;border:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12.5px;font-weight:600;color:var(--ink-2);transition:.15s}
+  .cloud-btn:hover{background:#eef3fd;border-color:#c9d9f7;color:var(--ink)}
+  .cloud-btn .dot{width:7px;height:7px;border-radius:99px;background:var(--ink-3);flex:none}
+  .cloud-btn.on .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+  .cloud-btn.err .dot{background:var(--danger);box-shadow:0 0 0 3px rgba(239,68,68,.15)}
+  .cloud-btn.wait .dot{background:var(--warn)}
+  .cloud-btn .txt{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cloud-btn .arr{color:var(--ink-3);font-size:14px;flex:none}
+  .cloud-tip{font-size:11.5px;color:var(--ink-3);line-height:1.6;margin-top:6px}
+  .cloud-state{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #d7e5fb;margin-bottom:12px}
+  .cloud-state b{font-size:13px;color:#1d4ed8}
+  .cloud-state span{font-size:12px;color:var(--ink-2);line-height:1.6}
+  .cloud-note{font-size:12.5px;color:var(--ink-2);line-height:1.75;margin:10px 0 0}
+  .cloud-note code{background:#f1f3f8;padding:1px 5px;border-radius:4px;font-size:11.5px;word-break:break-all}
+  .cloud-steps{margin:10px 0 14px;padding-left:20px;font-size:12.5px;color:var(--ink-2);line-height:2}
+  .cloud-steps b{color:var(--ink)}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14px;border:1px solid transparent;transition:.15s;white-space:nowrap}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(180deg,#2b62e8,#1d4ed8);color:#fff;box-shadow:0 6px 14px rgba(29,78,216,.22)}
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-block{width:100%}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink-2)}
+  .btn-ghost:hover{background:#f7f9fd;border-color:#cfd8e8;color:var(--ink)}
+  .btn-danger{background:#d92d20;color:#fff}
+  .btn-danger:hover{filter:brightness(1.06)}
+  .btn-danger-ghost{background:#fff;border-color:#f3c9c5;color:#bf3226}
+  .btn-danger-ghost:hover{background:#fff5f4}
+  .btn-sm{height:32px;font-size:12.5px;padding:0 11px;border-radius:9px;font-weight:600}
+
+  /* ---------- main ---------- */
+  .main{padding:22px 34px 48px;width:100%;max-width:1060px;margin:0 auto;min-width:0}
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .menu-btn{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;align-items:center;justify-content:center;flex:none}
+  .menu-btn svg{width:18px;height:18px;stroke:var(--ink-2);stroke-width:2;fill:none}
+  .topbar h1{font-size:20px;font-weight:700;letter-spacing:.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topbar .sub{font-size:12.5px;color:var(--ink-3);margin-top:3px}
+  .topbar .spacer{flex:1}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  .progress-card{display:flex;gap:26px;align-items:center;padding:22px 24px}
+  .ring-wrap{position:relative;width:132px;height:132px;flex:none}
+  .ring{width:132px;height:132px;transform:rotate(-90deg);display:block}
+  .ring-track{fill:none;stroke:#eef1f8;stroke-width:11}
+  .ring-value{fill:none;stroke:url(#ringGrad);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .5s cubic-bezier(.22,.8,.3,1)}
+  .ring-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .ring-center b{font-size:27px;letter-spacing:-.6px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .ring-center span{display:block;font-size:11px;color:var(--ink-3);margin-top:3px;letter-spacing:.5px}
+  .kpis{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .kpi{background:#f8fafd;border:1px solid #eef2f9;border-radius:12px;padding:11px 14px;min-width:0}
+  .kpi span{display:block;font-size:11.5px;color:var(--ink-3);letter-spacing:.3px}
+  .kpi b{display:block;font-size:21px;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .kpi b.ok{color:var(--ok)}
+  .kpi b.warn{color:#c2620c}
+  .kpi b.sm{font-size:13.5px;font-weight:600;color:var(--ink-2);padding-top:5px}
+
+  .pending-card{margin-top:14px;padding:15px 20px 17px}
+  .card-head{display:flex;align-items:center;gap:9px;margin-bottom:11px;flex-wrap:wrap}
+  .card-head h2{font-size:14px;font-weight:700;letter-spacing:.2px}
+  .badge{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--warn-50);color:#b4650a}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-size:12.5px;padding:6px 12px;border-radius:99px;background:var(--warn-50);border:1px solid #f6ddc3;color:#96520c;transition:.15s;font-weight:500}
+  .chip:hover{background:#ffeeda;border-color:#efc598}
+  .all-done{display:flex;align-items:center;gap:8px;color:var(--ok);font-size:13.5px;font-weight:600}
+  .all-done svg{width:18px;height:18px;stroke:var(--ok);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  .list-card{margin-top:14px;overflow:hidden}
+  .list-head{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .tabs{display:flex;gap:4px;background:#f3f6fc;padding:3px;border-radius:10px}
+  .tab{font-size:13px;padding:6px 12px;border-radius:8px;color:var(--ink-2);font-weight:600;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .tab em{font-style:normal;font-size:11px;font-weight:700;color:var(--ink-3);background:#fff;border-radius:99px;padding:1px 6px;min-width:18px;text-align:center}
+  .tab:hover{color:var(--ink)}
+  .tab.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+  .tab.on em{background:var(--blue-50);color:var(--blue)}
+  .list-head .spacer{flex:1}
+  .list-head .hint-txt{font-size:12px;color:var(--ink-3)}
+
+  .item-list{padding:10px 12px 12px;display:flex;flex-direction:column;gap:7px}
+  .item{display:flex;gap:13px;align-items:flex-start;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#fff;transition:background .15s,border-color .15s}
+  .item:hover{border-color:#d7dfee;background:#fcfdff}
+  .item.done{background:#fbfefc;border-color:#e2f0e8}
+  .check{width:26px;height:26px;border-radius:8px;border:1.6px solid #c8d3e3;background:#fff;flex:none;margin-top:1px;display:grid;place-items:center;color:transparent;font-size:15px;font-weight:800;line-height:1;transition:.15s}
+  .check:hover{border-color:var(--blue);background:var(--blue-50)}
+  .item.done .check{background:var(--ok);border-color:var(--ok);color:#fff}
+  .item-body{flex:1;min-width:0}
+  .item-name{font-size:14.5px;font-weight:600;letter-spacing:.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item.done .item-name{color:#33544a;font-weight:600}
+  .item-meta{font-size:12px;color:var(--ink-3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item-meta .t{color:#2f855a}
+  .item-meta .n{color:#8a6a3b}
+  .item-acts{display:flex;gap:2px;flex:none;margin-top:-2px}
+  .mini{font-size:12.5px;color:var(--ink-3);padding:5px 8px;border-radius:8px;transition:.15s;font-weight:500}
+  .mini:hover{background:#eef4ff;color:var(--blue)}
+
+  .add-row{display:flex;gap:9px;padding:12px 16px;border-top:1px solid var(--line);background:#fbfcfe}
+  .add-row input{flex:1;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 13px;background:#fff;outline:none;transition:.15s;min-width:0;font-size:16px}
+  .add-row input:focus{border-color:#93b4ee;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .add-row .btn{height:42px}
+
+  .manage{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:11px 16px 14px;border-top:1px dashed #e9edf5}
+  .manage .lbl{font-size:11.5px;color:var(--ink-3);margin-right:2px}
+  .save-hint{font-size:11.5px;color:var(--ink-3);margin-left:auto;display:inline-flex;align-items:center;gap:5px}
+  .save-hint i{width:6px;height:6px;border-radius:99px;background:var(--ok);display:inline-block;flex:none}
+  .save-hint.off i{background:var(--warn)}
+  .save-hint.err i{background:var(--danger)}
+
+  .empty-state{padding:44px 20px;text-align:center;color:var(--ink-3);font-size:13.5px}
+  .empty-state b{display:block;font-size:15px;color:var(--ink-2);margin-bottom:6px;font-weight:600}
+  .empty-state .btn{margin-top:14px}
+
+  .flash{animation:flash 1.4s ease-out}
+  @keyframes flash{0%{background:#fff3d6;border-color:#f6d68a}100%{background:#fff;border-color:var(--line)}}
+
+  /* ---------- modal ---------- */
+  .modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.44);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60;animation:fade .16s ease-out}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{background:#fff;border-radius:18px;width:100%;max-width:470px;box-shadow:0 26px 70px rgba(15,23,42,.3);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);display:flex;flex-direction:column;animation:pop .18s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .modal-head{display:flex;align-items:center;gap:10px;padding:18px 20px 4px}
+  .modal-head h3{font-size:16.5px;font-weight:700;flex:1}
+  .x{width:30px;height:30px;border-radius:9px;color:var(--ink-3);font-size:20px;line-height:1;display:grid;place-items:center;flex:none}
+  .x:hover{background:#f1f5fd;color:var(--ink)}
+  .modal-body{padding:14px 20px 4px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .modal-foot{display:flex;align-items:center;gap:8px;padding:14px 20px 18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .modal-foot .spacer{flex:1}
+  .field{display:block;margin-bottom:14px}
+  .field>span{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:6px;font-weight:600}
+  .field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfe;outline:none;transition:.15s;display:block;font-size:16px}
+  .field textarea{resize:vertical;min-height:84px;line-height:1.55}
+  .field input:focus,.field textarea:focus{border-color:#93b4ee;background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .field input:disabled{background:#f4f6fb;color:var(--ink-3)}
+  .seg{display:flex;gap:6px;background:#f3f6fc;padding:3px;border-radius:10px}
+  .seg-btn{flex:1;height:40px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .seg-btn.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  .seg-btn.on[data-v="1"]{color:var(--ok)}
+  .hint{font-size:12px;color:var(--ink-3);line-height:1.6;margin:-4px 0 8px}
+  .confirm-text{font-size:13.5px;color:var(--ink-2);line-height:1.7}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);margin-top:12px;cursor:pointer}
+  .chk input{width:18px;height:18px;accent-color:var(--blue)}
+
+  .toast{position:fixed;left:50%;bottom:30px;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#0f172a;color:#fff;font-size:13.5px;padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.22s;z-index:90;box-shadow:0 12px 30px rgba(15,23,42,.3);max-width:90vw;text-align:center}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  .overlay{display:none}
+
+  @media (max-width:920px){
+    .app{grid-template-columns:1fr}
+    .side{position:fixed;left:0;top:0;width:284px;height:100vh;height:100dvh;z-index:50;transform:translateX(-103%);transition:transform .22s ease;box-shadow:0 10px 40px rgba(15,23,42,.22)}
+    .side.open{transform:none}
+    .overlay{display:block;position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:45;opacity:0;pointer-events:none;transition:opacity .2s}
+    .overlay.on{opacity:1;pointer-events:auto}
+    .main{padding:16px 14px 56px;padding-top:calc(16px + env(safe-area-inset-top))}
+    .menu-btn{display:inline-flex}
+    .progress-card{flex-direction:column;align-items:stretch;gap:15px;padding:18px}
+    .ring-wrap{margin:0 auto}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .topbar h1{font-size:17px}
+    .item{padding:11px}
+    .item-meta{white-space:normal}
+    .pending-card{padding:14px 15px 15px}
+    .list-head{padding:11px 14px}
+    .toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+  }
+  @media (max-width:400px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .kpi{padding:9px 11px}
+    .kpi b{font-size:18px}
+    .ring-wrap,.ring{width:112px;height:112px}
+    .ring-center b{font-size:23px}
+  }
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+
+<div class="app">
+  <aside class="side" id="side">
+    <div class="side-head">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">建店物资清单</div>
+          <div class="brand-sub">订购 · 到货 · 完成跟踪</div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" id="btnNewBatch">＋ 新建门店 / 批次</button>
+    </div>
+    <div class="side-summary" id="sideSummary"></div>
+    <div class="batch-list" id="batchList"></div>
+    <div class="cloud-row">
+      <button class="cloud-btn wait" id="cloudBtn" type="button">
+        <span class="dot"></span><span class="txt">连接云端 · 多设备同步</span><span class="arr">›</span>
+      </button>
+    </div>
+    <div class="side-foot">
+      <button class="btn btn-ghost" id="btnExport">导出备份</button>
+      <button class="btn btn-ghost" id="btnImport">导入备份</button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden />
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-btn" id="btnMenu" aria-label="批次列表">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+      </button>
+      <div style="min-width:0">
+        <h1 id="batchTitle">—</h1>
+        <div class="sub" id="batchSub">—</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost btn-sm" id="btnEditBatch">编辑批次</button>
+    </div>
+
+    <section class="card progress-card">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#60a5fa"></stop>
+              <stop offset="1" stop-color="#1d4ed8"></stop>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-value" id="ringValue" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-center"><b id="ringPct">0%</b><span>完成度</span></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><span>清单项</span><b id="kTotal">0</b></div>
+        <div class="kpi"><span>已完成</span><b class="ok" id="kDone">0</b></div>
+        <div class="kpi"><span>未完成</span><b class="warn" id="kPend">0</b></div>
+        <div class="kpi"><span>最近更新</span><b class="sm" id="kUpd">—</b></div>
+      </div>
+    </section>
+
+    <section class="card pending-card">
+      <div class="card-head">
+        <h2>未完成项</h2>
+        <span class="badge" id="pendBadge">0 项</span>
+        <div style="flex:1"></div>
+        <span class="hint-txt" id="pendHint"></span>
+      </div>
+      <div class="chips" id="pendingList"></div>
+    </section>
+
+    <section class="card list-card">
+      <div class="list-head">
+        <div class="tabs" id="tabs"></div>
+        <div class="spacer"></div>
+        <span class="hint-txt" id="listHint"></span>
+      </div>
+      <div class="item-list" id="itemList"></div>
+      <div class="add-row">
+        <input id="addInput" placeholder="添加清单项，可用逗号一次添加多项…" autocomplete="off" />
+        <button class="btn btn-primary" id="addBtn">＋ 添加</button>
+      </div>
+      <div class="manage">
+        <span class="lbl">批次操作</span>
+        <button class="btn btn-ghost btn-sm" id="btnReset">重置进度</button>
+        <button class="btn btn-ghost btn-sm" id="btnRestore">恢复默认清单</button>
+        <button class="btn btn-ghost btn-sm" id="btnClear">清空清单</button>
+        <button class="btn btn-danger-ghost btn-sm" id="btnDelBatch">删除批次</button>
+        <span class="save-hint" id="saveHint"><i></i><span id="savedAt">—</span></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'luckin-store-checklist-v1';
+  var DEFAULT_ITEMS = ['地砖','吊顶','五金','门头','灯具','定制类吧台','广告','桌椅','自采类营业时间贴','推拉提示','配电柜','弱电箱','灭蝇灯','小厨宝','防撞条','应急灯','安全出口灯'];
+  var POLL_MS = 4000;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function uid(p) { return p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmt(ts) {
+    if (!ts) return '—';
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fmtDate(ts) {
+    if (!ts) return '—';
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function fmtTime(ts) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function toLocalInput(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  var state = null;
+  var ui = { filter: 'all' };
+  var storageOK = true;
+  var toastTimer = null;
+  var SYNC = { mode: 'local', version: 0, rev: 0, online: true, timer: null, busy: false, failCount: 0, retry: null };
+
+  // 云端同步（GitHub Gist 当数据库，GitHub Pages 当网站）
+  var GH = { token: '', gistId: '', busy: false, dirty: false, dirtyTimer: null };
+  var LS_TOKEN = 'luckin-gh-token';
+  var LS_GIST = 'luckin-gh-gist';
+  var GIST_DESC = 'luckin-checklist-data';
+  var API = 'https://api.github.com';
+  var DATA_FILE = 'data.json';
+
+  /* ---------------- data ---------------- */
+
+  function defaultItems() {
+    return DEFAULT_ITEMS.map(function (n) {
+      return { id: uid('i'), name: n, done: false, doneAt: null, note: '' };
+    });
+  }
+
+  function newBatch(store, batch) {
+    var t = Date.now();
+    return { id: uid('b'), store: store, batch: batch, createdAt: t, updatedAt: t, items: defaultItems() };
+  }
+
+  function normalize(s) {
+    if (!s || !Array.isArray(s.batches) || !s.batches.length) return null;
+    var batches = [];
+    s.batches.forEach(function (b) {
+      if (!b || typeof b !== 'object') return;
+      var items = (Array.isArray(b.items) ? b.items : []).filter(function (i) {
+        return i && typeof i.name === 'string';
+      }).map(function (i) {
+        return {
+          id: i.id || uid('i'),
+          name: i.name,
+          done: !!i.done,
+          doneAt: i.doneAt || null,
+          note: String(i.note || '')
+        };
+      });
+      batches.push({
+        id: b.id || uid('b'),
+        store: String(b.store || '未命名门店').slice(0, 60),
+        batch: String(b.batch || '第 1 批').slice(0, 60),
+        createdAt: b.createdAt || Date.now(),
+        updatedAt: b.updatedAt || b.createdAt || Date.now(),
+        items: items
+      });
+    });
+    if (!batches.length) return null;
+    var activeId = batches.some(function (b) { return b.id === s.activeId; }) ? s.activeId : batches[0].id;
+    return { batches: batches, activeId: activeId };
+  }
+
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var parsed = null;
+        try { parsed = normalize(JSON.parse(raw)); } catch (e) { parsed = null; }
+        if (parsed) { state = parsed; return true; }
+        try { localStorage.setItem(KEY + '-broken-' + Date.now(), raw); } catch (e2) {}
+        toast('本地数据异常，已备份并重新初始化');
+      }
+    } catch (e) { storageOK = false; }
+    return false;
+  }
+
+  function freshState() {
+    var b = newBatch('未命名门店', '第 1 批');
+    return { batches: [b], activeId: b.id };
+  }
+
+  function persistLocal() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      storageOK = true;
+    } catch (e) {
+      storageOK = false;
+    }
+  }
+
+  function active() {
+    var b = state.batches.filter(function (x) { return x.id === state.activeId; })[0];
+    if (!b) { b = state.batches[0]; state.activeId = b.id; }
+    return b;
+  }
+
+  function stats(b) {
+    var total = b.items.length;
+    var done = b.items.filter(function (i) { return i.done; }).length;
+    return { total: total, done: done, pending: total - done, pct: total ? Math.round(done / total * 100) : 0 };
+  }
+
+  /* ---------------- server sync ---------------- */
+
+  function isServerMode() { return SYNC.mode === 'server'; }
+  function isCloudMode() { return SYNC.mode === 'cloud'; }
+
+  /* ---------------- cloud sync (GitHub Gist) ---------------- */
+
+  function ghHeaders(withAuth) {
+    var h = { 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    if (withAuth && GH.token) h['Authorization'] = 'token ' + GH.token;
+    return h;
+  }
+
+  function ghFetch(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign(ghHeaders(opts.auth !== false), opts.headers || {});
+    if (opts.body) opts.body = JSON.stringify(opts.body);
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    if (ctrl) {
+      opts.signal = ctrl.signal;
+      setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, opts.timeout || 15000);
+    }
+    return fetch(API + path, opts).then(function (r) {
+      if (!r.ok) {
+        return r.text().then(function (t) {
+          var msg = 'HTTP ' + r.status;
+          try { var j = JSON.parse(t); if (j && j.message) msg += '：' + j.message; } catch (e) {}
+          throw new Error(msg);
+        });
+      }
+      return r.status === 204 ? null : r.json();
+    });
+  }
+
+  function saveCloudPrefs() {
+    try {
+      if (GH.token) localStorage.setItem(LS_TOKEN, GH.token); else localStorage.removeItem(LS_TOKEN);
+      if (GH.gistId) localStorage.setItem(LS_GIST, GH.gistId); else localStorage.removeItem(LS_GIST);
+    } catch (e) {}
+  }
+
+  function loadCloudPrefs() {
+    try {
+      GH.token = localStorage.getItem(LS_TOKEN) || '';
+      GH.gistId = localStorage.getItem(LS_GIST) || '';
+    } catch (e) { GH.token = ''; GH.gistId = ''; }
+  }
+
+  // 读：走 raw + 时间戳绕 CDN 缓存（不消耗 API 限额）
+  function cloudPull(silent) {
+    if (!GH.gistId) return Promise.resolve(null);
+    var url = 'https://gist.githubusercontent.com/' + GH.gistId.split(':')[0] +
+      '/' + GH.gistId.split(':')[1] + '/raw/' + DATA_FILE + '?t=' + Date.now();
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (txt) {
+      if (!txt) return null;
+      var j = null;
+      try { j = JSON.parse(txt); } catch (e) { return null; }
+      if (!j || !Array.isArray(j.batches)) return null;
+      return j;
+    });
+  }
+
+  function cloudPush() {
+    if (!GH.token || !GH.gistId) return Promise.resolve(false);
+    if (GH.busy) { GH.dirty = true; return Promise.resolve(false); }
+    GH.busy = true;
+    var payload = {
+      version: 1,
+      rev: (SYNC.rev || 0) + 1,
+      updatedAt: Date.now(),
+      activeId: state.activeId,
+      batches: state.batches
+    };
+    var body = { files: {} };
+    body.files[DATA_FILE] = { content: JSON.stringify(payload) };
+    return ghFetch('/gists/' + GH.gistId, { method: 'PATCH', body: body, timeout: 20000 })
+      .then(function (j) {
+        SYNC.rev = payload.rev;
+        SYNC.online = true;
+        SYNC.failCount = 0;
+        setSyncHint('', '已同步 ' + fmtTime(Date.now()));
+        renderCloudBtn();
+        return true;
+      })
+      .catch(function (err) {
+        SYNC.online = false;
+        SYNC.failCount++;
+        setSyncHint('err', '同步失败，改动已存本机');
+        renderCloudBtn();
+        if (SYNC.failCount === 1) toast('云端同步失败：' + err.message);
+        persistLocal();
+        return false;
+      })
+      .then(function (ok) {
+        GH.busy = false;
+        if (GH.dirty) { GH.dirty = false; setTimeout(cloudPush, 800); }
+        return ok;
+      });
+  }
+
+  // 远端比本地新则采用远端
+  function cloudSync() {
+    if (!GH.gistId) return Promise.resolve();
+    if (document.querySelector('.modal-mask')) return Promise.resolve();
+    var ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return Promise.resolve();
+    if (GH.busy) return Promise.resolve();
+    return cloudPull(true).then(function (remote) {
+      if (!remote) return;
+      if ((remote.rev || 0) <= (SYNC.rev || 0)) { renderCloudBtn(); return; }
+      var parsed = normalize(remote);
+      if (!parsed) return;
+      var keepId = state && state.activeId;
+      SYNC.rev = remote.rev || 0;
+      state = parsed;
+      if (keepId && state.batches.some(function (b) { return b.id === keepId; })) state.activeId = keepId;
+      render();
+      persistLocal();
+      setSyncHint('', '已同步 ' + fmtTime(Date.now()));
+      renderCloudBtn();
+      toast('已同步其他设备的最新修改');
+    }).catch(function () {
+      SYNC.online = false;
+      setSyncHint('err', '云端连接失败');
+      renderCloudBtn();
+    });
+  }
+
+  // 首次接入：验证 token → 复用或新建 gist → 双向合并
+  function cloudConnect(token) {
+    token = String(token || '').trim();
+    if (!token) return Promise.reject(new Error('请填写 GitHub Token'));
+    return ghFetch('/user', { headers: { Authorization: 'token ' + token }, auth: false, timeout: 15000 })
+      .then(function (u) {
+        GH.token = token;
+        return ghFetch('/gists?per_page=100', { timeout: 20000 }).then(function (list) {
+          var hit = (list || []).filter(function (g) { return g.description === GIST_DESC; })[0];
+          if (hit) {
+            var owner = (hit.owner && hit.owner.login) || u.login;
+            GH.gistId = owner + ':' + hit.id;
+            return hit.id;
+          }
+          var seed = { version: 1, rev: 0, updatedAt: Date.now(), activeId: state.activeId, batches: state.batches };
+          var files = {}; files[DATA_FILE] = { content: JSON.stringify(seed) };
+          return ghFetch('/gists', {
+            method: 'POST',
+            body: { description: GIST_DESC, public: false, files: files },
+            timeout: 20000
+          }).then(function (g) {
+            GH.gistId = u.login + ':' + g.id;
+            return g.id;
+          });
+        });
+      })
+      .then(function () {
+        saveCloudPrefs();
+        SYNC.mode = 'cloud';
+        SYNC.online = true;
+        SYNC.failCount = 0;
+        return cloudPull(true).then(function (remote) {
+          if (!remote) return false;
+          var remoteTime = remote.updatedAt || 0;
+          var localTime = active() ? (active().updatedAt || 0) : 0;
+          if ((remote.rev || 0) > 0 || remoteTime > localTime) {
+            var parsed = normalize(remote);
+            if (parsed) {
+              SYNC.rev = remote.rev || 0;
+              state = parsed;
+              var keepId = state.batches[0] && state.batches[0].id;
+              if (keepId) state.activeId = keepId;
+              render();
+              persistLocal();
+              return true;
+            }
+          }
+          SYNC.rev = remote.rev || 0;
+          return cloudPush();
+        });
+      })
+      .then(function () {
+        setSyncHint('', '云端已连接 ' + fmtTime(Date.now()));
+        renderCloudBtn();
+        startPolling();
+        return true;
+      });
+  }
+
+  function cloudDisconnect() {
+    GH.token = '';
+    GH.gistId = '';
+    saveCloudPrefs();
+    SYNC.mode = 'local';
+    if (SYNC.timer) clearInterval(SYNC.timer);
+    setSyncHint('off', '本地保存');
+    renderCloudBtn();
+    toast('已断开云端，数据仍在本机');
+  }
+
+  function renderCloudBtn() {
+    var btn = $('#cloudBtn');
+    if (!btn) return;
+    var dot = btn.querySelector('.dot');
+    var txt = btn.querySelector('.txt');
+    btn.className = 'cloud-btn';
+    if (!GH.gistId || !GH.token) {
+      txt.textContent = '连接云端 · 多设备同步';
+      btn.classList.add('wait');
+      return;
+    }
+    if (!SYNC.online) {
+      txt.textContent = '云端已断开，点此重连';
+      btn.classList.add('err');
+      return;
+    }
+    txt.textContent = '云端已同步 ' + fmtTime(Date.now());
+    btn.classList.add('on');
+  }
+
+  function setSyncHint(kind, text) {
+    var el = $('#saveHint');
+    if (!el) return;
+    el.className = 'save-hint' + (kind ? ' ' + kind : '');
+    $('#savedAt').textContent = text;
+  }
+
+  function pushState() {
+    if (isCloudMode()) {
+      persistLocal();
+      setSyncHint('', '保存中…');
+      cloudPush();
+      return;
+    }
+    if (!isServerMode()) {
+      persistLocal();
+      setSyncHint('', storageOK ? ('已保存 ' + fmtTime(Date.now())) : '本机存储不可用');
+      return;
+    }
+    if (SYNC.busy) { SYNC.dirty = true; return; }
+    SYNC.busy = true;
+    SYNC.dirty = false;
+    var payload = { version: 1, batches: state.batches, activeId: state.activeId, basedOn: SYNC.version };
+    fetch('/api/state', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (r.status === 409) {
+        return r.json().then(function (j) {
+          // 其他设备已在更早时刻提交：采用服务端版本号，再用本地数据覆盖一次，避免本人刚做的操作丢失
+          SYNC.version = j.version;
+          return fetch('/api/state', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ version: 1, batches: state.batches, activeId: state.activeId, basedOn: j.version })
+          }).then(function (r2) {
+            if (!r2.ok) throw new Error('conflict-retry-failed');
+            return r2.json().then(function (j2) { return j2; });
+          });
+        });
+      }
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      SYNC.version = j.version;
+      SYNC.online = true;
+      SYNC.failCount = 0;
+      setSyncHint('', '已同步 ' + fmtTime(Date.now()));
+    }).catch(function () {
+      SYNC.online = false;
+      SYNC.failCount++;
+      setSyncHint('err', '同步失败，正在重试…');
+      if (SYNC.failCount === 1) toast('网络不稳定，改动已暂存本机，稍后自动重试');
+      clearTimeout(SYNC.retry);
+      SYNC.retry = setTimeout(function () { SYNC.busy = false; pushState(); }, 3000);
+      return;
+    }).then(function () {
+      SYNC.busy = false;
+      if (SYNC.dirty) { SYNC.dirty = false; pushState(); }
+    });
+  }
+
+  function commit(msg) {
+    var b = active();
+    b.updatedAt = Date.now();
+    render();
+    pushState();
+    if (msg) toast(msg);
+  }
+
+  function pullState(silent) {
+    if (!isServerMode()) return;
+    // 有弹窗打开 / 正在输入时不打断用户
+    if (document.querySelector('.modal-mask')) return;
+    var ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
+    if (SYNC.busy) return;
+
+    fetch('/api/state?_=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      SYNC.online = true;
+      if (!j || typeof j.version !== 'number') return;
+      if (j.version === SYNC.version) {
+        if (!silent) setSyncHint('', '已同步 ' + fmtTime(Date.now()));
+        return;
+      }
+      var parsed = normalize(j);
+      if (!parsed) return;
+      SYNC.version = j.version;
+      // 保留当前查看的批次
+      var keepId = state && state.activeId;
+      state = parsed;
+      if (keepId && state.batches.some(function (b) { return b.id === keepId; })) {
+        state.activeId = keepId;
+      }
+      render();
+      setSyncHint('', '已同步 ' + fmtTime(Date.now()));
+      if (!silent) toast('已同步其他设备的最新修改');
+    }).catch(function () {
+      SYNC.online = false;
+      setSyncHint('err', '连接断开，正在重连…');
+    });
+  }
+
+  function startPolling() {
+    if (SYNC.timer) clearInterval(SYNC.timer);
+    SYNC.timer = setInterval(function () {
+      if (document.hidden) return;
+      if (isCloudMode()) cloudSync();
+      else pullState(true);
+    }, POLL_MS);
+  }
+
+  function bootServer() {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    fetch('/api/state?_=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('no api');
+      return r.json();
+    }).then(function (j) {
+      var parsed = normalize(j);
+      if (!parsed) throw new Error('bad state');
+      SYNC.mode = 'server';
+      SYNC.version = Number(j.version) || 0;
+      SYNC.online = true;
+      var hadLocal = state && state.batches.length && !(state.batches.length === 1 && state.batches[0].store === '未命名门店' && state.batches[0].items.every(function (i) { return !i.done && !i.note; }));
+      state = parsed;
+      render();
+      setSyncHint('', '已同步 ' + fmtTime(Date.now()));
+      startPolling();
+      // 首次连上时不刻意提示，避免打扰
+      void hadLocal;
+    }).catch(function () {
+      SYNC.mode = 'local';
+      setSyncHint('off', '本地保存（未连服务端）');
+    });
+  }
+
+  /* ---------------- render ---------------- */
+
+  function render() {
+    renderSide();
+    renderMain();
+    renderList();
+  }
+
+  function renderSide() {
+    var list = $('#batchList');
+    var sorted = state.batches.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+    list.innerHTML = sorted.map(function (b) {
+      var s = stats(b);
+      return '<button class="batch' + (b.id === state.activeId ? ' active' : '') + (s.total && s.pct === 100 ? ' done-all' : '') + '" data-batch="' + esc(b.id) + '">' +
+        '<div class="batch-top"><span class="batch-store">' + esc(b.store) + '</span><span class="batch-pct">' + s.pct + '%</span></div>' +
+        '<div class="batch-name">' + esc(b.batch) + ' · 已完成 ' + s.done + '/' + s.total + '</div>' +
+        '<div class="batch-bar"><i style="width:' + s.pct + '%"></i></div>' +
+        '</button>';
+    }).join('');
+
+    var totalItems = 0, totalDone = 0;
+    state.batches.forEach(function (b) {
+      var s = stats(b);
+      totalItems += s.total; totalDone += s.done;
+    });
+    $('#sideSummary').innerHTML = '<span>共 ' + state.batches.length + ' 个批次</span><span>' + totalDone + ' / ' + totalItems + ' 项已完成</span>';
+  }
+
+  function renderMain() {
+    var b = active();
+    var s = stats(b);
+    var C = 2 * Math.PI * 52;
+
+    $('#batchTitle').textContent = b.store;
+    $('#batchSub').textContent = b.batch + ' · 建店于 ' + fmtDate(b.createdAt);
+
+    var ring = $('#ringValue');
+    ring.style.strokeDasharray = C;
+    ring.style.strokeDashoffset = C * (1 - s.pct / 100);
+    $('#ringPct').textContent = s.pct + '%';
+    $('#kTotal').textContent = s.total;
+    $('#kDone').textContent = s.done;
+    $('#kPend').textContent = s.pending;
+    $('#kUpd').textContent = fmt(b.updatedAt);
+
+    var pend = b.items.filter(function (i) { return !i.done; });
+    $('#pendBadge').textContent = pend.length + ' 项';
+    $('#pendHint').textContent = pend.length ? '点击可定位到对应清单项' : '';
+    if (!pend.length) {
+      $('#pendingList').innerHTML = b.items.length
+        ? '<div class="all-done"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>本批次物资已全部完成，没有遗漏项</div>'
+        : '<div class="empty-state" style="padding:6px 0 2px">清单为空，请在下方添加物资项，或点击「恢复默认清单」。</div>';
+    } else {
+      $('#pendingList').innerHTML = pend.map(function (i) {
+        return '<button class="chip" data-jump="' + esc(i.id) + '">' + esc(i.name) + '</button>';
+      }).join('');
+    }
+  }
+
+  function renderList() {
+    var b = active();
+    var s = stats(b);
+    var f = ui.filter;
+
+    $('#tabs').innerHTML = [
+      { k: 'all', t: '全部', n: s.total },
+      { k: 'pending', t: '未完成', n: s.pending },
+      { k: 'done', t: '已完成', n: s.done }
+    ].map(function (x) {
+      return '<button class="tab' + (f === x.k ? ' on' : '') + '" data-filter="' + x.k + '">' + x.t + '<em>' + x.n + '</em></button>';
+    }).join('');
+
+    var items = b.items.filter(function (i) {
+      if (f === 'pending') return !i.done;
+      if (f === 'done') return i.done;
+      return true;
+    });
+
+    $('#listHint').textContent = s.total ? s.done + ' / ' + s.total + ' 项已完成' : '';
+
+    if (!items.length) {
+      var msg = b.items.length
+        ? (f === 'pending' ? '未完成项已清零，全部物资都已备好。' : '还没有已完成的清单项。')
+        : '当前批次暂无清单项。';
+      $('#itemList').innerHTML = '<div class="empty-state"><b>没有可显示的项目</b>' + msg + '</div>';
+      return;
+    }
+
+    $('#itemList').innerHTML = items.map(function (i) {
+      var meta = '';
+      if (i.done) {
+        meta += '完成于 <span class="t">' + fmt(i.doneAt) + '</span>';
+        if (i.note) meta += ' · <span class="n">备注：' + esc(i.note) + '</span>';
+      } else if (i.note) {
+        meta += '<span class="n">备注：' + esc(i.note) + '</span>';
+      } else {
+        meta += '待完成';
+      }
+      return '<div class="item' + (i.done ? ' done' : '') + '" data-id="' + esc(i.id) + '">' +
+        '<button class="check" data-act="toggle" aria-label="' + (i.done ? '标记为未完成' : '标记为已完成') + '">✓</button>' +
+        '<div class="item-body">' +
+          '<div class="item-name">' + esc(i.name) + '</div>' +
+          '<div class="item-meta">' + meta + '</div>' +
+        '</div>' +
+        '<div class="item-acts">' +
+          '<button class="mini" data-act="note">备注</button>' +
+          '<button class="mini" data-act="edit">编辑</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------------- toast / confirm ---------------- */
+
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+
+  function askConfirm(opts) {
+    return new Promise(function (resolve) {
+      var wrap = document.createElement('div');
+      wrap.className = 'modal-mask';
+      wrap.innerHTML = '<div class="modal" style="max-width:420px">' +
+        '<div class="modal-head"><h3>' + esc(opts.title) + '</h3></div>' +
+        '<div class="modal-body"><p class="confirm-text">' + esc(opts.desc) + '</p>' + (opts.extra || '') + '</div>' +
+        '<div class="modal-foot"><div class="spacer"></div>' +
+          '<button class="btn btn-ghost" data-r="0">取消</button>' +
+          '<button class="btn ' + (opts.danger ? 'btn-danger' : 'btn-primary') + '" data-r="1">' + esc(opts.okText || '确定') + '</button>' +
+        '</div></div>';
+      document.body.appendChild(wrap);
+      function done(v) { wrap.remove(); resolve(v); }
+      wrap.addEventListener('click', function (e) {
+        if (e.target.closest('[data-r="0"]')) { done(false); return; }
+        if (e.target.closest('[data-r="1"]')) {
+          done(opts.collect ? opts.collect(wrap) : true);
+          return;
+        }
+        if (e.target === wrap) done(false);
+      });
+    });
+  }
+
+  function mountModal(inner, opts) {
+    opts = opts || {};
+    var wrap = document.createElement('div');
+    wrap.className = 'modal-mask';
+    wrap.innerHTML = '<div class="modal">' + inner + '</div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function (e) {
+      if (e.target === wrap || e.target.closest('[data-x]')) wrap.remove();
+    });
+    var target = opts.focus ? wrap.querySelector(opts.focus) : wrap.querySelector('input,textarea');
+    if (target) setTimeout(function () { target.focus(); if (opts.select !== false && target.select) target.select(); }, 60);
+    return wrap;
+  }
+
+  /* ---------------- cloud ui ---------------- */
+
+  function openCloudModal() {
+    var connected = !!(GH.token && GH.gistId);
+    var inner =
+      '<div class="modal-head"><h3>云端同步</h3><button class="x" data-x aria-label="关闭">×</button></div>' +
+      '<div class="modal-body">' +
+        (connected
+          ? '<div class="cloud-state on"><b>已连接</b><span>数据在手机和电脑之间自动同步，关掉网页也不会丢。</span></div>' +
+            '<p class="cloud-note">云端位置：GitHub 私有 Gist <code>' + esc(GH.gistId) + '</code></p>'
+          : '<p class="cloud-note" style="margin-top:0">填一个 GitHub Token，就能把清单同步到云端。<b>只需做一次</b>，之后手机电脑自动同步，电脑不用开机。</p>' +
+            '<ol class="cloud-steps">' +
+              '<li>打开 <b>github.com/settings/tokens/new</b></li>' +
+              '<li>Note 随便填，Expiration 选 <b>No expiration</b>（永不过期）</li>' +
+              '<li>勾选 <b>gist</b> 这一项就行</li>' +
+              '<li>点最下面 Generate token，复制 <b>ghp_</b> 开头那串，粘到下面</li>' +
+            '</ol>' +
+            '<label class="field"><span>GitHub Token</span><input id="ghToken" type="text" placeholder="ghp_..." autocomplete="off" spellcheck="false" /></label>' +
+            '<p class="cloud-note" id="cloudErr" style="color:#c0392b;display:none"></p>') +
+      '</div>' +
+      '<div class="modal-foot">' +
+        (connected ? '<button class="btn btn-danger-ghost btn-sm" id="ghOff">断开云端</button><div class="spacer"></div>' +
+                     '<button class="btn btn-ghost" data-x>关闭</button>' +
+                     '<button class="btn btn-primary" id="ghNow">立即同步</button>'
+                   : '<div class="spacer"></div><button class="btn btn-ghost" data-x>取消</button>' +
+                     '<button class="btn btn-primary" id="ghGo">连接</button>') +
+      '</div>';
+
+    var wrap = mountModal(inner, connected ? {} : { focus: '#ghToken', select: false });
+
+    if (!connected) {
+      var go = function () {
+        var inp = wrap.querySelector('#ghToken');
+        var err = wrap.querySelector('#cloudErr');
+        var v = inp.value.trim();
+        if (!v) { err.style.display = 'block'; err.textContent = '请先粘贴 Token'; return; }
+        wrap.querySelector('#ghGo').disabled = true;
+        wrap.querySelector('#ghGo').textContent = '连接中…';
+        cloudConnect(v).then(function () {
+          wrap.remove();
+          toast('云端已连接，数据会自动同步');
+          cloudPush();
+        }).catch(function (e) {
+          err.style.display = 'block';
+          err.textContent = /401|Bad credentials/i.test(e.message)
+            ? 'Token 无效，请确认复制完整、且是新生成的'
+            : '连接失败：' + e.message;
+          wrap.querySelector('#ghGo').disabled = false;
+          wrap.querySelector('#ghGo').textContent = '连接';
+        });
+      };
+      wrap.querySelector('#ghGo').addEventListener('click', go);
+      wrap.querySelector('#ghToken').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') go();
+      });
+    } else {
+      wrap.querySelector('#ghOff').addEventListener('click', function () {
+        if (confirm('断开云端后，本机数据仍保留，但不再跨设备同步。确定断开？')) {
+          cloudDisconnect();
+          wrap.remove();
+        }
+      });
+      wrap.querySelector('#ghNow').addEventListener('click', function () {
+        wrap.querySelector('#ghNow').textContent = '同步中…';
+        cloudPush().then(function () {
+          wrap.remove();
+          toast('已推送最新数据');
+        });
+      });
+    }
+  }
+
+  /* ---------------- item actions ---------------- */
+
+  function toggleItem(it) {
+    it.done = !it.done;
+    it.doneAt = it.done ? Date.now() : null;
+    commit(it.done ? '已完成：' + it.name : '已改回未完成：' + it.name);
+  }
+
+  function openItemModal(it, focusNote) {
+    var m = mountModal(
+      '<div class="modal-head"><h3>' + (focusNote ? '备注 / 完成情况' : '编辑清单项') + '</h3><button class="x" data-x aria-label="关闭">×</button></div>' +
+      '<div class="modal-body">' +
+        '<label class="field"><span>物资名称</span><input id="mName" maxlength="40" value="' + esc(it.name) + '" /></label>' +
+        '<div class="field"><span>完成状态</span><div class="seg" id="mSeg">' +
+          '<button class="seg-btn' + (it.done ? '' : ' on') + '" data-v="0">未完成</button>' +
+          '<button class="seg-btn' + (it.done ? ' on' : '') + '" data-v="1">已完成</button>' +
+        '</div></div>' +
+        '<label class="field"><span>完成时间</span><input type="datetime-local" id="mTime" value="' + (it.doneAt ? toLocalInput(it.doneAt) : '') + '" /></label>' +
+        '<label class="field"><span>备注</span><textarea id="mNote" maxlength="300" placeholder="如：供应商、到货情况、待跟进问题">' + esc(it.note) + '</textarea></label>' +
+      '</div>' +
+      '<div class="modal-foot">' +
+        '<button class="btn btn-danger-ghost btn-sm" id="mDel">删除此项</button>' +
+        '<div class="spacer"></div>' +
+        '<button class="btn btn-ghost" data-x>取消</button>' +
+        '<button class="btn btn-primary" id="mSave">保存</button>' +
+      '</div>',
+      { focus: focusNote ? '#mNote' : '#mName' }
+    );
+
+    var picked = it.done;
+    var seg = $('#mSeg', m);
+    var timeEl = $('#mTime', m);
+
+    function syncTimeState() {
+      timeEl.disabled = !picked;
+      if (!picked) { timeEl.value = ''; return; }
+      if (!timeEl.value) timeEl.value = toLocalInput(Date.now());
+    }
+    syncTimeState();
+
+    seg.addEventListener('click', function (e) {
+      var btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      picked = btn.getAttribute('data-v') === '1';
+      Array.prototype.forEach.call(seg.children, function (c) { c.classList.toggle('on', c === btn); });
+      syncTimeState();
+    });
+
+    $('#mSave', m).addEventListener('click', function () {
+      var name = $('#mName', m).value.trim();
+      if (!name) { toast('物资名称不能为空'); return; }
+      var t = timeEl.value ? new Date(timeEl.value).getTime() : null;
+      it.name = name;
+      it.note = $('#mNote', m).value.trim();
+      it.done = picked;
+      it.doneAt = picked ? (t || Date.now()) : null;
+      m.remove();
+      commit('已保存：' + name);
+    });
+
+    $('#mDel', m).addEventListener('click', function () {
+      askConfirm({ title: '删除清单项', desc: '确定从本批次删除「' + it.name + '」？此操作不可撤销。', okText: '删除', danger: true })
+        .then(function (ok) {
+          if (!ok) return;
+          var b = active();
+          b.items = b.items.filter(function (x) { return x.id !== it.id; });
+          m.remove();
+          commit('已删除：' + it.name);
+        });
+    });
+  }
+
+  function openBatchModal(b) {
+    var isNew = !b;
+    var m = mountModal(
+      '<div class="modal-head"><h3>' + (isNew ? '新建门店 / 批次' : '编辑批次信息') + '</h3><button class="x" data-x aria-label="关闭">×</button></div>' +
+      '<div class="modal-body">' +
+        '<label class="field"><span>门店名称</span><input id="bmStore" maxlength="40" placeholder="如：曲靖麒麟明珠广场店" value="' + esc(isNew ? '' : b.store) + '" /></label>' +
+        '<label class="field"><span>建店批次</span><input id="bmBatch" maxlength="40" placeholder="如：2026 年 12 月 / 第 3 批" value="' + esc(isNew ? '' : b.batch) + '" /></label>' +
+        (isNew ? '<p class="hint">新批次会自动套用默认的 17 项建店物资清单，进度与备注相互独立。</p>' : '<p class="hint">只修改名称，不影响该批次的清单与进度。</p>') +
+      '</div>' +
+      '<div class="modal-foot"><div class="spacer"></div>' +
+        '<button class="btn btn-ghost" data-x>取消</button>' +
+        '<button class="btn btn-primary" id="bmSave">' + (isNew ? '创建' : '保存') + '</button>' +
+      '</div>'
+    );
+
+    $('#bmSave', m).addEventListener('click', function () {
+      var store = $('#bmStore', m).value.trim() || '未命名门店';
+      var batch = $('#bmBatch', m).value.trim() || '第 1 批';
+      if (isNew) {
+        var nb = newBatch(store, batch);
+        state.batches.push(nb);
+        state.activeId = nb.id;
+        ui.filter = 'all';
+        m.remove();
+        commit('已创建批次：' + store + ' · ' + batch);
+      } else {
+        b.store = store;
+        b.batch = batch;
+        m.remove();
+        commit('批次信息已保存');
+      }
+      closeSide();
+    });
+  }
+
+  /* ---------------- add / batch operations ---------------- */
+
+  function addItems(raw) {
+    var names = String(raw || '').split(/[\n,，;；、]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!names.length) { toast('请先输入物资名称'); return; }
+    var b = active();
+    names.forEach(function (n) {
+      b.items.push({ id: uid('i'), name: n.slice(0, 40), done: false, doneAt: null, note: '' });
+    });
+    $('#addInput').value = '';
+    commit('已添加 ' + names.length + ' 项');
+  }
+
+  function scrollToItem(id) {
+    ui.filter = 'all';
+    renderList();
+    var row = $('#itemList .item[data-id="' + id + '"]');
+    if (!row) return;
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    row.classList.remove('flash');
+    void row.offsetWidth;
+    row.classList.add('flash');
+  }
+
+  function resetProgress() {
+    askConfirm({
+      title: '重置本批次进度',
+      desc: '将把本批次所有清单项恢复为「未完成」并清空完成时间，用于同一清单开下一家店。',
+      extra: '<label class="chk"><input type="checkbox" id="alsoNote" /> 同时清空所有备注</label>',
+      okText: '重置',
+      collect: function (w) { return { alsoNote: !!w.querySelector('#alsoNote').checked }; }
+    }).then(function (res) {
+      if (!res) return;
+      var b = active();
+      b.items.forEach(function (i) {
+        i.done = false;
+        i.doneAt = null;
+        if (res.alsoNote) i.note = '';
+      });
+      ui.filter = 'all';
+      commit('已重置本批次进度');
+    });
+  }
+
+  function clearItems() {
+    askConfirm({
+      title: '清空本批次清单',
+      desc: '将删除本批次的全部清单项（批次本身保留）。清空后可用「恢复默认清单」重新套用 17 项标准清单。',
+      okText: '清空',
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      active().items = [];
+      commit('清单已清空');
+    });
+  }
+
+  function restoreDefaults() {
+    var b = active();
+    var existing = b.items.map(function (i) { return i.name; });
+    var added = 0;
+    DEFAULT_ITEMS.forEach(function (n) {
+      if (existing.indexOf(n) === -1) {
+        b.items.push({ id: uid('i'), name: n, done: false, doneAt: null, note: '' });
+        added++;
+      }
+    });
+    if (!added) { toast('默认清单已齐全，无需恢复'); return; }
+    commit('已补回 ' + added + ' 项默认物资');
+  }
+
+  function deleteBatch() {
+    var b = active();
+    if (state.batches.length <= 1) {
+      askConfirm({ title: '无法删除', desc: '这是最后一个批次。如需重新开始，请用「重置进度」或「清空清单」。', okText: '知道了' });
+      return;
+    }
+    askConfirm({
+      title: '删除批次',
+      desc: '将删除「' + b.store + ' · ' + b.batch + '」及其全部清单与进度记录，不可恢复。',
+      okText: '删除批次',
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      state.batches = state.batches.filter(function (x) { return x.id !== b.id; });
+      state.activeId = state.batches[0].id;
+      commit('批次已删除');
+    });
+  }
+
+  /* ---------------- backup ---------------- */
+
+  function exportJSON() {
+    try {
+      var blob = new Blob([JSON.stringify({ version: 1, batches: state.batches, activeId: state.activeId }, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '建店物资清单备份_' + fmtDate(Date.now()).replace(/-/g, '') + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+      toast('已导出备份文件');
+    } catch (e) {
+      toast('导出失败，请换用 Chrome / Edge / Safari 打开');
+    }
+  }
+
+  function importJSON(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var parsed = null;
+      try { parsed = normalize(JSON.parse(String(reader.result))); } catch (e) { parsed = null; }
+      if (!parsed) { toast('导入失败：不是有效的备份文件'); return; }
+      askConfirm({
+        title: '导入备份',
+        desc: '将用备份中的 ' + parsed.batches.length + ' 个批次覆盖当前所有批次与进度，当前数据会被替换。',
+        okText: '覆盖导入',
+        danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        state = parsed;
+        ui.filter = 'all';
+        render();
+        pushState();
+        toast('导入成功');
+      });
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  /* ---------------- sidebar (mobile) ---------------- */
+
+  function openSide() { $('#side').classList.add('open'); $('#overlay').classList.add('on'); }
+  function closeSide() { $('#side').classList.remove('open'); $('#overlay').classList.remove('on'); }
+
+  /* ---------------- events ---------------- */
+
+  $('#batchList').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-batch]');
+    if (!btn) return;
+    state.activeId = btn.getAttribute('data-batch');
+    ui.filter = 'all';
+    render();
+    if (!isServerMode()) persistLocal();
+    closeSide();
+  });
+
+  $('#tabs').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-filter]');
+    if (!btn) return;
+    ui.filter = btn.getAttribute('data-filter');
+    renderList();
+  });
+
+  $('#itemList').addEventListener('click', function (e) {
+    var row = e.target.closest('.item');
+    if (!row) return;
+    var b = active();
+    var it = b.items.filter(function (x) { return x.id === row.getAttribute('data-id'); })[0];
+    if (!it) return;
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'toggle') toggleItem(it);
+    else if (act === 'note') openItemModal(it, true);
+    else if (act === 'edit') openItemModal(it, false);
+  });
+
+  $('#pendingList').addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-jump]');
+    if (chip) scrollToItem(chip.getAttribute('data-jump'));
+  });
+
+  $('#addBtn').addEventListener('click', function () { addItems($('#addInput').value); });
+  $('#addInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); addItems($('#addInput').value); }
+  });
+
+  $('#btnNewBatch').addEventListener('click', function () { openBatchModal(null); });
+  $('#btnEditBatch').addEventListener('click', function () { openBatchModal(active()); });
+  $('#btnReset').addEventListener('click', resetProgress);
+  $('#btnClear').addEventListener('click', clearItems);
+  $('#btnRestore').addEventListener('click', restoreDefaults);
+  $('#btnDelBatch').addEventListener('click', deleteBatch);
+  $('#btnExport').addEventListener('click', exportJSON);
+  $('#btnImport').addEventListener('click', function () { $('#fileImport').click(); });
+  $('#fileImport').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) importJSON(f);
+    e.target.value = '';
+  });
+
+  $('#btnMenu').addEventListener('click', openSide);
+  $('#cloudBtn').addEventListener('click', openCloudModal);
+  $('#overlay').addEventListener('click', closeSide);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var masks = document.querySelectorAll('.modal-mask');
+    if (masks.length) masks[masks.length - 1].remove();
+    else closeSide();
+  });
+
+  // 切回前台：立刻拉一次，保证手机解锁看到最新
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    if (isCloudMode()) cloudSync();
+    else if (isServerMode()) pullState(true);
+  });
+
+  /* ---------------- boot ---------------- */
+
+  var hadLocalData = loadLocal();
+  if (!hadLocalData) {
+    state = freshState();
+  }
+  SYNC.mode = 'local';
+  setSyncHint('off', '本地保存');
+  render();
+  persistLocal();
+
+  loadCloudPrefs();
+  renderCloudBtn();
+  if (GH.token && GH.gistId) {
+    SYNC.mode = 'cloud';
+    SYNC.online = true;
+    renderCloudBtn();
+    setSyncHint('', '云端同步中…');
+    startPolling();
+    cloudSync();
+  } else {
+    bootServer();
+  }
+})();
+</script>
+</body>
+</html>
