@@ -535,7 +535,8 @@
       if (!txt) return null;
       var j = null;
       try { j = JSON.parse(txt); } catch (e) { return null; }
-      if (!j || !Array.isArray(j.batches)) return null;
+      // 空/损坏的云端数据一律不采用，避免把本机清单覆盖成空表
+      if (!j || !Array.isArray(j.batches) || !j.batches.length) return null;
       return j;
     });
   }
@@ -638,16 +639,16 @@
         SYNC.online = true;
         SYNC.failCount = 0;
         return cloudPull(true).then(function (remote) {
-          if (!remote) return false;
+          if (!remote) { SYNC.rev = 0; return cloudPush(); }
           var remoteTime = remote.updatedAt || 0;
           var localTime = active() ? (active().updatedAt || 0) : 0;
           if ((remote.rev || 0) > 0 || remoteTime > localTime) {
             var parsed = normalize(remote);
             if (parsed) {
               SYNC.rev = remote.rev || 0;
+              var prevId = state && state.activeId;
               state = parsed;
-              var keepId = state.batches[0] && state.batches[0].id;
-              if (keepId) state.activeId = keepId;
+              if (prevId && state.batches.some(function (b) { return b.id === prevId; })) state.activeId = prevId;
               render();
               persistLocal();
               return true;
